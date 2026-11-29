@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage 2 of the audit: fills gaps left by audit_portal.py.
 
-- engagement recency using properties that actually exist in this portal
+- engagement recency using the activity-date properties your portal actually has
 - deal staleness
 - list / workflow detail
 - full-population duplicate analysis (bypasses the Search API 10k cap)
@@ -23,15 +23,8 @@ DAY_MS = 86_400_000
 STAGE = sys.argv[1] if len(sys.argv) > 1 else "a"
 
 
-def load_token():
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for line in open(os.path.join(root, ".env")):
-        line = line.strip()
-        for key in ("HUBSPOT_ACCESS_TOKEN", "HUBSPOT_API_TOKEN"):
-            if line.startswith(key + "="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    sys.exit("no token")
-
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hs_auth import load_token  # noqa: E402
 
 TOKEN = load_token()
 CALLS = 0
@@ -83,6 +76,8 @@ def ago(d):
 
 
 RAW = "reports/audit-raw.json"
+if not os.path.isfile(RAW):
+    sys.exit("No reports/audit-raw.json here. Run scripts/audit_portal.py first, from this same folder.")
 R = json.load(open(RAW))
 
 
@@ -99,8 +94,12 @@ def save():
 # ------------------------------------------------------------------- stage A
 if STAGE == "a":
     print("== engagement recency (corrected properties) ==", flush=True)
-    # hs_last_activity_date is absent in this portal; these two exist.
-    for prop in ("notes_last_contacted", "lastmodifieddate"):
+    # Portals differ: use the first two activity dates this portal actually has.
+    ok, props = call("GET", "/crm/v3/properties/contacts")
+    have = {p["name"] for p in props.get("results", [])} if ok else set()
+    recency = [p for p in ("hs_last_activity_date", "notes_last_contacted",
+                           "hs_last_sales_activity_timestamp", "lastmodifieddate") if p in have][:2]
+    for prop in recency or ["lastmodifieddate"]:
         for name, lo, hi in [("0_30d", 0, 30), ("31_90d", 30, 90),
                              ("91_180d", 90, 180), ("181_365d", 180, 365)]:
             rec("engage", f"{prop}__{name}", count("contacts", [

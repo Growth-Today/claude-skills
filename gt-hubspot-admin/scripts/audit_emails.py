@@ -2,22 +2,25 @@
 """Re-scan contact emails with a correct validation regex, and cache them.
 
 The first pass used ^[^@\\s]+@[^@\\s.]+\\.[a-zA-Z]{2,}$ which rejects any domain
-with more than one label (.co.uk, .com.au, subdomains) — ~3k false positives.
+with more than one label (.co.uk, .com.au, subdomains), a large share of false positives.
 This caches emails to reports/contact_emails.json so re-analysis needs no API calls.
 """
 
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 from collections import Counter
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOKEN = next(l.split("=", 1)[1].strip().strip('"').strip("'")
-             for l in open(os.path.join(ROOT, ".env"))
-             if l.startswith(("HUBSPOT_ACCESS_TOKEN=", "HUBSPOT_API_TOKEN=")))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hs_auth import load_token  # noqa: E402
+
+TOKEN = load_token()
+if not os.path.isfile("reports/audit-raw.json"):
+    sys.exit("No reports/audit-raw.json here. Run scripts/audit_portal.py first, from this same folder.")
 CACHE = "reports/contact_emails.json"
 
 

@@ -14,6 +14,19 @@ Or copy the `gt-hubspot-admin/` folder into your project's `.claude/skills/` (or
 
 Not sure how to install or use Claude Skills? Full walkthrough here: **https://www.growthtoday.co/claude-skills/gt-hubspot-admin**
 
+## Run the audit on your own HubSpot
+
+1. In HubSpot open **Settings > Integrations > Private Apps** and create a private app. On its **Scopes** tab tick these read scopes (the audit never writes): `crm.objects.contacts.read`, `crm.objects.companies.read`, `crm.objects.deals.read`, `crm.schemas.contacts.read`, `crm.schemas.companies.read`, `crm.schemas.deals.read`, `crm.objects.owners.read`, `crm.lists.read`, `automation`, `forms`, `content`.
+2. Copy the app's access token.
+3. In the skill folder copy `.env.example` to `.env` and paste the token: `HUBSPOT_ACCESS_TOKEN=pat-...`
+4. Ask Claude to "run a HubSpot audit", or run it yourself from the skill folder (Python 3, nothing to install):
+   ```bash
+   python3 scripts/audit_portal.py && python3 scripts/audit_gaps.py a && python3 scripts/audit_gaps.py b
+   ```
+5. The numbers land in `reports/audit-raw.json`; Claude grades them into `reports/hubspot-audit-<date>.md`.
+
+A wrong token or a missing scope stops the run with a message that names what to fix.
+
 ## What it does
 
 Trigger it with any HubSpot portal administration request — cleanup, audit, enrichment, suppression, deduplication, data modelling, pipeline design, workflow and routing automation, reporting, lead scoring, owner and permission management, or routine maintenance. The master router matches the request to one or more sub-skills, each of which routes to the right playbook.
@@ -56,7 +69,7 @@ gt-hubspot-admin/
 
 ## Safety
 
-The scripts read your HubSpot access token from the `HUBSPOT_ACCESS_TOKEN` environment variable (via a `.env` in each playbook folder) — no credentials are stored in the skill. Playbooks that modify or delete data follow a `before → execute → after` pattern with pre-flight counts and post-run validation. Review each playbook's stated automation level before running it against a live portal.
+The scripts read your HubSpot access token from the `HUBSPOT_ACCESS_TOKEN` environment variable (via a `.env` in the skill root; a `.env` inside a playbook folder also works and takes precedence). No credentials are stored in the skill. Playbooks that modify or delete data follow a `before → execute → after` pattern with pre-flight counts and post-run validation. Review each playbook's stated automation level before running it against a live portal.
 
 ## License
 

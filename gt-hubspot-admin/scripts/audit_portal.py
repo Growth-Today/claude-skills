@@ -20,17 +20,11 @@ DAY_MS = 86_400_000
 
 # ---------------------------------------------------------------- token / http
 
-def load_token():
-    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
-    for line in open(env_path):
-        line = line.strip()
-        for key in ("HUBSPOT_ACCESS_TOKEN", "HUBSPOT_API_TOKEN"):
-            if line.startswith(key + "="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    sys.exit("No HUBSPOT_ACCESS_TOKEN / HUBSPOT_API_TOKEN found in .env")
-
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hs_auth import load_token, preflight, scope_gaps  # noqa: E402
 
 TOKEN = load_token()
+preflight(TOKEN)
 CALLS = 0
 
 
@@ -285,3 +279,7 @@ os.makedirs("reports", exist_ok=True)
 with open("reports/audit-raw.json", "w") as f:
     json.dump(R, f, indent=2, default=str)
 print(f"\nDone. {CALLS} API calls. -> reports/audit-raw.json", flush=True)
+gaps = scope_gaps(R)
+if gaps:
+    print("\nSome sections are empty because the private app lacks: " + ", ".join(gaps)
+          + ". Add these scopes and run again.", flush=True)
