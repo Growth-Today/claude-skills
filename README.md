@@ -28,7 +28,6 @@ New to Claude Skills? Full walkthrough: **https://www.growthtoday.co/claude-skil
 |---|---|---|
 | **gt-hubspot-admin** | HubSpot CRM administration & RevOps — 68 playbooks across data hygiene, data model, pipelines, automation, reporting, and governance | [→](https://www.growthtoday.co/claude-skills/gt-hubspot-admin) |
 | **gt-salesforce-admin** | Salesforce org administration, data hygiene, and RevOps maintenance | [→](https://www.growthtoday.co/claude-skills) |
-| **gt-data-auditor** | B2B contact data audit framework — score your CRM data across 10 dimensions | [→](https://www.growthtoday.co/claude-skills) |
 | **gt-google-ads** | B2B Google Ads strategy — search, PMax, negatives, Smart Bidding, wasted-spend audits | [→](https://www.growthtoday.co/claude-skills) |
 | **gt-meta-ads** | B2B Meta (Facebook/Instagram) Ads — Advantage+, CAPI, creative, retargeting | [→](https://www.growthtoday.co/claude-skills) |
 | **gt-linkedin-ads** | B2B LinkedIn Ads — targeting, bidding, Thought Leader Ads, funnel architecture | [→](https://www.growthtoday.co/claude-skills) |
