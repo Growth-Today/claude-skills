@@ -91,7 +91,7 @@ Mid-market sequence (8 emails) — to be built separately.
 > Would this be something you're looking to solve as well?
 
 **Example:**
-> Hey Fivos,
+> Hey Daniel,
 >
 > Are you manually creating proposals for every new deal?
 >
@@ -161,7 +161,7 @@ Mid-market sequence (8 emails) — to be built separately.
 > CTA
 
 **Example:**
-> Fivos, saw that Reach's latest blog post doesn't include a Meta tag which can affect its online visibility.
+> Daniel, saw that Reach's latest blog post doesn't include a Meta tag which can affect its online visibility.
 >
 > {{client}} improved theirs by creating meta tags using ChatGPT.
 >
