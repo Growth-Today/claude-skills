@@ -4,7 +4,7 @@ description: Comprehensive Salesforce CRM administration toolkit by Growth Today
 license: MIT
 metadata:
   author: growthtoday
-  version: "2.0.0"
+  version: "2.1.0"
   category: crm-administration
 ---
 
@@ -56,9 +56,9 @@ Always resolve `SKILL_BASE` dynamically — never hardcode a path.
 
 ## Prerequisites (apply to most playbooks)
 
-- Salesforce auth in `.env`: `SF_USERNAME`, `SF_PASSWORD`, `SF_SECURITY_TOKEN`, `SF_DOMAIN` (login|test). See `.env.example` + `requirements.txt` at the skill root.
+- Salesforce sign-in in the skill-root `.env`, one of: a Salesforce CLI session (`SF_ORG`), a connected app with a private key (`SF_CONSUMER_KEY` + `SF_PRIVATE_KEY_FILE` + `SF_USERNAME`), or `SF_USERNAME` + `SF_PASSWORD` + `SF_SECURITY_TOKEN`; `SF_DOMAIN` login|test. See `.env.example`, README ("Run the audit on your own Salesforce") and `playbooks/salesforce-audit/scripts/sf_auth.py`.
 - Python with `simple-salesforce` + `python-dotenv` (`pip install -r requirements.txt`).
-- API Enabled + read/edit on the relevant objects/fields.
+- The audit needs **API Enabled**, and read access to Lead, Contact, Account, Opportunity and User (counts cover only the records this user can see, so use a user with org-wide read access, e.g. **View All Data**, for a full picture); playbooks that change data also need edit rights on the objects/fields they touch.
 - Destructive ops: export a backup first (Recycle Bin is ~15 days only).
 
 ## Notes

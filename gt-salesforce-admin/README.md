@@ -10,6 +10,22 @@ npx skills add Growth-Today/claude-skills gt-salesforce-admin
 
 Or copy the `gt-salesforce-admin/` folder into your `.claude/skills/`. Walkthrough: **https://www.growthtoday.co/claude-skills/gt-salesforce-admin**
 
+## Run the audit on your own Salesforce
+
+1. Pick a sign-in (no password in a file needed for the first two):
+   - **Salesforce CLI (easiest):** install the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli), run `sf org login web --alias myorg`, then put `SF_ORG=myorg` in `.env`.
+   - **Connected app with a private key (JWT):** `SF_CONSUMER_KEY`, `SF_PRIVATE_KEY_FILE`, `SF_USERNAME`.
+   - **Username + password + security token:** `SF_USERNAME`, `SF_PASSWORD`, `SF_SECURITY_TOKEN` (often blocked where SSO or MFA is enforced).
+2. In the skill folder copy `.env.example` to `.env` and fill in your choice.
+3. The user needs **API Enabled**, and read access to Lead, Contact, Account, Opportunity and User (counts cover only the records this user can see, so use a user with org-wide read access, e.g. **View All Data**, for a full picture). The audit only reads (`COUNT()` queries).
+4. Ask Claude to "run a Salesforce audit", or run it yourself from the skill folder:
+   ```bash
+   pip install -r requirements.txt && python3 playbooks/salesforce-audit/scripts/audit_org.py
+   ```
+5. The graded report lands in `reports/salesforce-audit-<date>.md`.
+
+A failed sign-in or a missing permission stops the run with a message that names what to fix.
+
 ## Structure
 
 ```
@@ -39,7 +55,7 @@ gt-salesforce-admin/
 
 ## Safety
 
-Scripts read Salesforce credentials from `.env` (`SF_USERNAME/PASSWORD/SECURITY_TOKEN/DOMAIN`) — no credentials stored in the skill. Export a backup before destructive operations (Recycle Bin is ~15 days).
+Scripts sign in with what you put in `.env` (a Salesforce CLI session, a connected app key, or username + password + token; see above). No credentials are stored in the skill. Export a backup before destructive operations (Recycle Bin is ~15 days).
 
 ## License
 

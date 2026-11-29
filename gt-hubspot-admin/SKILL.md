@@ -4,7 +4,7 @@ description: Comprehensive HubSpot CRM administration toolkit by Growth Today (g
 license: MIT
 metadata:
   author: growthtoday
-  version: "2.0.1"
+  version: "2.1.0"
   category: crm-administration
 ---
 
@@ -29,7 +29,7 @@ Always resolve `SKILL_BASE` dynamically — never hardcode a path.
 2. Match it to ONE OR MORE sub-skills below.
 3. Read that sub-skill's `gt-SKILL.md` — it holds the playbook index and guidance for that domain.
 4. Read the specific `{SKILL_BASE}/playbooks/<name>/playbook.md` in full before acting.
-5. If a playbook has a `scripts/` folder, those are runnable Python files (`requests` + `python-dotenv`) reading `HUBSPOT_ACCESS_TOKEN` from a `.env` in the playbook folder.
+5. If a playbook has a `scripts/` folder, those are runnable Python files (`requests` + `python-dotenv`) reading `HUBSPOT_ACCESS_TOKEN` from the `.env` in the skill root (a `.env` in the playbook folder takes precedence).
 6. Full-portal or recurring requests → use the cross-cutting playbooks below.
 
 ## Sub-skill routing
@@ -55,9 +55,9 @@ Use these directly for whole-portal engagements; each references playbooks acros
 
 ## Prerequisites (apply to most playbooks)
 
-- HubSpot private app API token as `HUBSPOT_ACCESS_TOKEN=pat-na1-xxxx`. Scripts load it from a `.env` in their own playbook folder (`playbooks/<name>/.env`) via `python-dotenv` — copy `.env.example` there. See `requirements.txt` at the skill root.
+- HubSpot private app API token as `HUBSPOT_ACCESS_TOKEN=pat-na1-xxxx`. Put it in a `.env` in the skill root (copy `.env.example`); every script finds it there, and a `.env` in a playbook folder takes precedence. See `requirements.txt` at the skill root.
 - Python 3.10+ with `requests`, `python-dotenv`, and `hubspot-api-client` (`pip install -r requirements.txt`). `requests` + `python-dotenv` power the scripts; `hubspot-api-client` powers the SDK examples in the playbooks.
-- Read access to the relevant HubSpot scopes (varies by playbook).
+- Scopes: the audit needs only read scopes (`crm.objects.contacts.read`, `crm.objects.companies.read`, `crm.objects.deals.read`, `crm.schemas.contacts.read`, `crm.schemas.companies.read`, `crm.schemas.deals.read`, `crm.objects.owners.read`, `crm.lists.read`, `automation`, `forms`, `content`); see README, "Run the audit on your own HubSpot". Playbooks that change data also need the matching write scopes; a missing scope stops the run and is named.
 
 ## Notes
 

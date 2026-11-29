@@ -8,28 +8,19 @@
 Salesforce CRM Org Audit
 Runs COUNT() queries across 8 dimensions, grades each, writes a markdown report.
 
-Usage:
-    uv pip install simple-salesforce python-dotenv
-    python audit_org.py
+Usage (from the skill root):
+    pip install -r requirements.txt
+    python playbooks/salesforce-audit/scripts/audit_org.py
 
-Requires .env:
-    SF_USERNAME, SF_PASSWORD, SF_SECURITY_TOKEN, SF_DOMAIN (login|test)
+Sign-in: see sf_auth.py and .env.example (Salesforce CLI session, connected app + private key, or
+username + password + security token). Read-only: COUNT() queries only.
 """
 import os
+import sys
 import datetime
-from simple_salesforce import Salesforce
-from dotenv import load_dotenv
 
-load_dotenv()
-
-
-def connect():
-    return Salesforce(
-        username=os.getenv("SF_USERNAME"),
-        password=os.getenv("SF_PASSWORD"),
-        security_token=os.getenv("SF_SECURITY_TOKEN"),
-        domain=os.getenv("SF_DOMAIN", "login"),
-    )
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sf_auth import connect, preflight  # noqa: E402
 
 
 def count(sf, soql):
@@ -218,6 +209,7 @@ or a Setup review and are not captured by this COUNT() pass. Run them separately
 
 def main():
     sf = connect()
+    preflight(sf)
     print("Running Salesforce audit...")
     d = run_audit(sf)
     report = render(d)

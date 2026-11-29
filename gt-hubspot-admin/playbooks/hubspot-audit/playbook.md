@@ -14,15 +14,12 @@ Run a full diagnostic audit of a HubSpot CRM portal. This skill collects metrics
 
 ## Setup
 
-1. **Get the API token.** Check `.env` for `HUBSPOT_ACCESS_TOKEN`. If it is not set, ask the user to provide their HubSpot private app API token and store it in `.env`:
+1. **Get the API token.** Check the `.env` in the skill root for `HUBSPOT_ACCESS_TOKEN`. If it is not set, ask the user to create a private app (Settings > Integrations > Private Apps) with these read scopes: `crm.objects.contacts.read`, `crm.objects.companies.read`, `crm.objects.deals.read`, `crm.schemas.contacts.read`, `crm.schemas.companies.read`, `crm.schemas.deals.read`, `crm.objects.owners.read`, `crm.lists.read`, `automation`, `forms`, `content`, then store its token in the skill-root `.env`:
    ```
    HUBSPOT_ACCESS_TOKEN=pat-na1-xxxxxxxx
    ```
 
-2. **Install dependencies.** Use `uv` (not pip):
-   ```bash
-   uv pip install requests python-dotenv hubspot-api-client
-   ```
+2. **Dependencies.** The audit scripts in `scripts/` use the Python 3 standard library only; nothing to install.
 
 3. **Create the output directory** if it does not exist:
    ```bash
@@ -124,7 +121,16 @@ These details are critical for getting accurate results:
 
 ## Script Structure
 
-Write a single Python script (`scripts/audit_portal.py`) that:
+Use the shipped, read-only scripts from the skill root; do not write a new one:
+
+```bash
+python3 scripts/audit_portal.py        # all eight dimensions -> reports/audit-raw.json
+python3 scripts/audit_gaps.py a        # engagement recency, deal staleness, list / workflow detail
+python3 scripts/audit_gaps.py b        # full-population duplicate analysis
+python3 scripts/audit_emails.py        # optional: email-format re-scan
+```
+
+They stop at once on a wrong token or a missing scope and say what to fix. Then render the report from `reports/audit-raw.json`. For reference, the structure the scripts follow:
 
 1. Loads the API token from `.env`
 2. Initializes the HubSpot client:

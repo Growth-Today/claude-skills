@@ -18,13 +18,12 @@ The single biggest difference from a HubSpot audit: Salesforce splits people int
 
 ## Setup
 
-1. **Get the credentials.** Check `.env` for Salesforce credentials. If not set, ask the user to provide them:
-   ```
-   SF_USERNAME=user@company.com
-   SF_PASSWORD=xxxx
-   SF_SECURITY_TOKEN=xxxx
-   SF_DOMAIN=login    # use "test" for a sandbox
-   ```
+1. **Get the sign-in.** Check the `.env` in the skill root. If nothing is set, ask the user which way suits them and store it there:
+   - Salesforce CLI session (easiest, no password in a file): `sf org login web --alias myorg`, then `SF_ORG=myorg`
+   - Connected app with a private key (JWT): `SF_CONSUMER_KEY`, `SF_PRIVATE_KEY_FILE`, `SF_USERNAME`
+   - `SF_USERNAME`, `SF_PASSWORD`, `SF_SECURITY_TOKEN` (`SF_DOMAIN=test` for a sandbox)
+
+   The user needs **API Enabled**, and read access to Lead, Contact, Account, Opportunity and User (counts cover only the records this user can see, so use a user with org-wide read access, e.g. **View All Data**, for a full picture).
 
 2. **Install dependencies.** Use `uv` (not pip):
    ```bash
@@ -134,7 +133,13 @@ These details are critical for accurate results in Salesforce specifically:
 
 ## Script Structure
 
-Write a single Python script (`scripts/audit_org.py`) that:
+Use the shipped, read-only script from the skill root; do not write a new one:
+
+```bash
+python3 playbooks/salesforce-audit/scripts/audit_org.py
+```
+
+It signs in through `sf_auth.py` (CLI session, connected app key, or password), stops at once with a clear message if sign-in or API access fails, and writes `reports/salesforce-audit-<date>.md`. For reference, the structure it follows:
 
 1. Loads credentials from `.env`
 2. Initializes the client:
